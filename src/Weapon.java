@@ -1,3 +1,4 @@
+import java.util.Objects;
 public class Weapon {
     private String name;
     private int damage;
@@ -67,7 +68,24 @@ public class Weapon {
     public int compareDamage(Weapon other) {
         return Integer.compare(this.damage, other.damage);
     }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        Weapon other = (Weapon) obj;
+        return damage == other.damage
+                && name.equals(other.name)
+                && rarity.equals(other.rarity);
+    }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, damage, rarity);
+    }
     @Override
     public String toString() {
         return "Weapon{name='" + name + "', damage=" + damage

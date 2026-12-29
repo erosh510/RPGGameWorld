@@ -1,58 +1,96 @@
+import java.util.ArrayList;
+
 public class Main {
     public static void main(String[] args) {
+
+        GameWorld world = new GameWorld("Eldoria");
 
         Weapon sword = new Weapon("Iron Sword", 15, "COMMON", 10);
         Weapon staff = new Weapon("Fire Staff", 25, "RARE", 8);
         Weapon blade = new Weapon("Dragon Blade", 40, "LEGENDARY", 12);
+        Weapon axe = new Weapon("Battle Axe", 22, "RARE", 9);
+        world.addWeapon(sword);
+        world.addWeapon(staff);
+        world.addWeapon(blade);
+        world.addWeapon(axe);
 
-        Hero arthur = new Hero("Arthur", 5, 120, 10);
-        Hero merlin = new Hero("Merlin", 3, 80, 8, staff);
-        Hero rookie = new Hero();
+        Hero arthur = new Warrior("Arthur", 5, 120, 10, 5);
+        Hero merlin = new Mage("Merlin", 3, 80, 8, 30);
+        Hero boris = new Warrior("Boris", 4, 140, 12, 3);
+        Hero luna = new Mage("Luna", 6, 90, 9, 50);
+        Hero rookie = new Warrior();
         rookie.setName("Rookie");
 
         arthur.equipWeapon(sword);
+        merlin.equipWeapon(staff);
+        boris.equipWeapon(axe);
+
+        world.addHero(arthur);
+        world.addHero(merlin);
+        world.addHero(boris);
+        world.addHero(luna);
+        world.addHero(rookie);
 
         Dungeon cave = new Dungeon("Goblin Cave", 1, 60, 5, 100);
         Dungeon castle = new Dungeon("Dark Castle", 5, 300, 20, 500);
+        Dungeon forest = new Dungeon("Haunted Forest", 3, 120, 12, 250);
+        world.addDungeon(cave);
+        world.addDungeon(castle);
+        world.addDungeon(forest);
 
-        System.out.println("=== WEAPONS ===");
-        System.out.println(sword);
-        System.out.println(staff);
-        System.out.println(blade);
+        System.out.println("=== DATA POOL ===");
+        System.out.println(world);
+        System.out.println("\nHeroes:");
+        world.printHeroes();
+        System.out.println("\nWeapons:");
+        world.printWeapons();
+        System.out.println("\nDungeons:");
+        world.printDungeons();
 
-        System.out.println("\n=== HEROES ===");
-        System.out.println(arthur);
-        System.out.println(merlin);
-        System.out.println(rookie);
+        System.out.println("\n=== SEARCH ===");
+        printSearch(world, "merlin");
+        printSearch(world, "Gandalf");
 
-        System.out.println("\n=== DUNGEONS ===");
-        System.out.println(cave);
-        System.out.println(castle);
-
-        System.out.println("\n=== COMPARISON ===");
-
-        if (arthur.compareStrength(merlin) > 0) {
-            System.out.println(arthur.getName() + " is stronger than " + merlin.getName());
-        } else if (arthur.compareStrength(merlin) < 0) {
-            System.out.println(merlin.getName() + " is stronger than " + arthur.getName());
-        } else {
-            System.out.println(arthur.getName() + " and " + merlin.getName() + " are equally strong");
+        System.out.println("\n=== FILTER ===");
+        System.out.println("Heroes with level 4 or higher:");
+        printHeroList(world.filterHeroesByLevel(4));
+        System.out.println("\nOnly mages:");
+        printHeroList(world.filterHeroesByClass("Mage"));
+        System.out.println("\nRARE weapons:");
+        for (Weapon weapon : world.filterWeaponsByRarity("RARE")) {
+            System.out.println(weapon);
+        }
+        System.out.println("\nDungeons Merlin can enter:");
+        for (Dungeon dungeon : world.filterDungeonsForHero(merlin)) {
+            System.out.println(dungeon);
         }
 
-        if (sword.compareDamage(blade) < 0) {
-            System.out.println(blade.getName() + " deals more damage than " + sword.getName());
-        }
+        System.out.println("\n=== SORT ===");
+        System.out.println("Heroes by strength:");
+        world.sortHeroesByStrength();
+        world.printHeroes();
+        System.out.println("\nHeroes by name:");
+        world.sortHeroesByName();
+        world.printHeroes();
+        System.out.println("\nWeapons by damage:");
+        world.sortWeaponsByDamage();
+        world.printWeapons();
+        System.out.println("\nDungeons by difficulty:");
+        world.sortDungeonsByDifficulty();
+        world.printDungeons();
 
-        if (castle.compareDifficulty(cave) > 0) {
-            System.out.println(castle.getName() + " is harder than " + cave.getName());
-        }
+        System.out.println("\n=== EQUALS AND HASHCODE ===");
+        Weapon swordCopy = new Weapon("Iron Sword", 15, "COMMON", 10);
+        System.out.println("sword == swordCopy: " + (sword == swordCopy));
+        System.out.println("sword.equals(swordCopy): " + sword.equals(swordCopy));
+        System.out.println("Same hashCode: " + (sword.hashCode() == swordCopy.hashCode()));
+        System.out.println("sword.equals(blade): " + sword.equals(blade));
+        System.out.println("Copy added to the world: " + world.addWeapon(swordCopy));
 
-        System.out.println("\n=== DUNGEON RUNS ===");
-
-        System.out.println("Can Rookie enter " + castle.getName() + "? " + castle.canEnter(rookie));
-        System.out.println("Can Arthur enter " + castle.getName() + "? " + castle.canEnter(arthur));
-
+        System.out.println("\n=== POLYMORPHISM: DUNGEON RUNS ===");
+        runDungeon(rookie, castle);
         runDungeon(rookie, cave);
+        runDungeon(merlin, forest);
         runDungeon(arthur, castle);
 
         arthur.equipWeapon(blade);
@@ -61,9 +99,24 @@ public class Main {
         runDungeon(arthur, castle);
 
         System.out.println("\n=== LEVEL UP ===");
-        System.out.println("Before: " + merlin);
-        merlin.levelUp();
-        System.out.println("After:  " + merlin);
+        System.out.println("Before: " + luna);
+        luna.levelUp();
+        System.out.println("After:  " + luna);
+    }
+
+    private static void printSearch(GameWorld world, String name) {
+        Hero found = world.findHero(name);
+        if (found != null) {
+            System.out.println("Found: " + found);
+        } else {
+            System.out.println("Hero " + name + " not found");
+        }
+    }
+
+    private static void printHeroList(ArrayList<Hero> list) {
+        for (Hero hero : list) {
+            System.out.println(hero);
+        }
     }
 
     private static void runDungeon(Hero hero, Dungeon dungeon) {

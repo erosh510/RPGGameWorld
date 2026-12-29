@@ -1,3 +1,4 @@
+import java.util.Objects;
 public class Dungeon {
     private String name;
     private int difficulty;
@@ -27,7 +28,7 @@ public class Dungeon {
         int rounds = 0;
 
         while(hero.isAlive() && currentMonsterHealth > 0 && rounds < 100) {
-            currentMonsterHealth-= hero.getTotalAttack();
+            currentMonsterHealth -= hero.attack();
             if(hero.getWeapon() != null) {
                 hero.getWeapon().use();
             }
@@ -43,6 +44,22 @@ public class Dungeon {
     }
     public int compareDifficulty(Dungeon other) {
         return Integer.compare(this.difficulty, other.difficulty);
+    }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        Dungeon other = (Dungeon) obj;
+        return difficulty == other.difficulty && name.equals(other.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, difficulty);
     }
     @Override
     public String toString() {

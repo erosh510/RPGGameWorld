@@ -1,4 +1,6 @@
-public class Hero {
+import java.util.Objects;
+
+public abstract class Hero {
     private String name;
     private int level;
     private int health;
@@ -28,7 +30,9 @@ public class Hero {
         this(name, level, maxHealth, baseAttack);
         this.weapon = weapon;
     }
+    public abstract String getHeroClass();
 
+    public abstract int attack();
     public String getName() {
         return name;
     }
@@ -116,10 +120,25 @@ public class Hero {
     public int compareStrength(Hero other) {
         return Integer.compare(this.getTotalAttack(), other.getTotalAttack());
     }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        Hero other = (Hero) obj;
+        return name.equals(other.name);
+    }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(name);
+    }
+    @Override
     public String toString() {
-        return "Hero{name='" + name + "', level=" + level
+        return getHeroClass() + "{name='" + name + "', level=" + level
                 + ", health=" + health + "/" + maxHealth
                 + ", baseAttack=" + baseAttack
                 + ", totalAttack=" + getTotalAttack()
